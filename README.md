@@ -60,7 +60,7 @@ From the parent directory containing this `signalcore` checkout, initialize a Ze
 python3 -m venv tooling
 . tooling/bin/activate
 python -m pip install west==1.3.0 cmake==3.31.6 ninja==1.11.1.4
-west init -l signalcore/firmware
+west init -l signalcore
 west update --narrow
 python -m pip install -r zephyr/scripts/requirements-base.txt
 west build -b qemu_cortex_m3 signalcore/firmware -d signalcore/build-zephyr -- -DCONFIG_SC_FRAME_LIMIT=8

@@ -10,4 +10,4 @@ manifest:
           - cmsis_6
           - hal_ti
   self:
-    path: signalcore/firmware
+    path: signalcore
