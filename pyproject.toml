@@ -1,0 +1,15 @@
+[build-system]
+requires = ["setuptools==80.9.0"]
+build-backend = "setuptools.build_meta"
+[project]
+name = "signalcore"
+version = "0.1.0"
+description = "Host decoder for embedded SignalCore acquisition and DSP"
+requires-python = ">=3.10"
+[project.optional-dependencies]
+plot = ["matplotlib==3.10.3", "numpy==2.2.6"]
+serial = ["pyserial==3.5"]
+[project.scripts]
+signalcore-decode = "signalcore.__main__:main"
+[tool.setuptools.packages.find]
+where = ["host"]
