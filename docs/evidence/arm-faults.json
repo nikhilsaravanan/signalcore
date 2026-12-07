@@ -1,0 +1,1 @@
+{"arm_frames": 10, "last_sequence": 15, "last_rms": 0.8196572065353394, "last_hz": 256.0, "overruns": 4, "clipped": 128, "crc_errors": 1, "invalid_headers": 0, "missing": 6, "duplicates": 0, "out_of_order": 0, "noise_bytes": 565, "trailing_bytes": 0}

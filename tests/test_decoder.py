@@ -28,6 +28,17 @@ class DecoderTests(unittest.TestCase):
     def test_plausible_corrupt_length_cannot_hide_next(self):
         bad=bytearray(packet()); bad[6:8]=struct.pack('<H',548)
         d=Decoder(); self.assertEqual(len(d.feed(bad+packet(1))),1)
+    def test_nested_packet_preserves_chunk_invariance(self):
+        outer=bytearray(packet(7,256)); inner=packet(123)
+        outer[52:52+len(inner)]=inner
+        outer[-2:]=struct.pack('<H',crc16(outer[:-2]))
+        for split in range(1,len(outer)):
+            d=Decoder(); got=d.feed(outer[:split])+d.feed(outer[split:])
+            self.assertEqual([p['sequence'] for p in got],[7],f'split={split}')
+    def test_eof_recovers_corrupt_coherent_length(self):
+        bad=bytearray(packet());bad[6:8]=struct.pack('<H',548);bad[16:18]=struct.pack('<H',256)
+        d=Decoder(); got=d.feed(bad+packet(1)); got+=d.finish()
+        self.assertEqual([p['sequence'] for p in got],[1])
     def test_wrap_duplicates_reordering(self):
         d=Decoder(); d.feed(packet(0xffffffff)+packet(0)+packet(0)+packet(0xffffffff)+packet(2))
         self.assertEqual(d.missing,1); self.assertEqual(d.duplicates,1); self.assertEqual(d.out_of_order,1)

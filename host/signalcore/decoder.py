@@ -49,25 +49,6 @@ class Decoder:
                 continue
             total = HEADER.size+length+2
             if len(self.buffer) < total:
-                # A corrupt count/length pair must not block a complete later packet.
-                recovered = False
-                pos = self.buffer.find(MAGIC, 4)
-                while pos >= 0:
-                    if len(self.buffer)-pos >= 18:
-                        _, v, f, size, _, r = HEADER.unpack_from(self.buffer, pos)
-                        count = struct.unpack_from('<H', self.buffer, pos+16)[0]
-                        end = pos+16+size+2
-                        if (v == 1 and f == 0 and count in (32,64,128,256)
-                                and size == 36+2*count and 0 < r <= 1000000
-                                and end <= len(self.buffer)
-                                and crc16(self.buffer[pos:end-2]) == struct.unpack_from('<H',self.buffer,end-2)[0]):
-                            self.invalid_headers += 1
-                            del self.buffer[:pos]
-                            recovered = True
-                            break
-                    pos = self.buffer.find(MAGIC, pos+1)
-                if recovered:
-                    continue
                 break
             if crc16(self.buffer[:total-2]) != struct.unpack_from('<H',self.buffer,total-2)[0]:
                 self.crc_errors += 1
@@ -95,6 +76,23 @@ class Decoder:
                 else:
                     self.out_of_order += 1
             del self.buffer[:total]
+        return packets
+
+    def finish(self):
+        """Declare EOF; recover later packets hidden by truncated candidates.
+
+        Do not call between reads: a valid outer packet may contain magic and
+        CRC-valid packet bytes in its waveform. Normal feeds always wait for
+        the complete bounded candidate before deciding whether to reject it.
+        """
+        packets = self._parse()
+        while len(self.buffer) >= 4:
+            if self.buffer.startswith(MAGIC):
+                self.invalid_headers += 1
+            del self.buffer[0]
+            packets.extend(self._parse())
+        self.noise_bytes += len(self.buffer)
+        self.buffer.clear()
         return packets
 
     def diagnostics(self):

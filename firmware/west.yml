@@ -1,0 +1,13 @@
+manifest:
+  version: "0.13"
+  projects:
+    - name: zephyr
+      url: https://github.com/zephyrproject-rtos/zephyr
+      revision: 413b789deb391d3a37d06b463288a5fe765ee57e
+      import:
+        name-allowlist:
+          - cmsis
+          - cmsis_6
+          - hal_ti
+  self:
+    path: signalcore/firmware

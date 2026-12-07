@@ -1,0 +1,17 @@
+mainmenu "SignalCore"
+source "Kconfig.zephyr"
+config SC_SAMPLE_RATE
+    int "Requested ADC sample rate"
+    range 513 65536
+    default 4096
+config SC_FRAME_SIZE
+    int "Power-of-two frame size (32,64,128,256)"
+    range 32 256
+    default 256
+config SC_FRAME_LIMIT
+    int "Stop after N transmitted frames (0: unlimited)"
+    range 0 1000000
+    default 0
+config SC_FAULTS
+    bool "Inject consumer stall, CRC corruption, packet loss and clipping"
+    default n

@@ -38,16 +38,18 @@ def main():
         stream=serial.Serial(args.serial,args.baud,timeout=1)
     else:stream=sys.stdin.buffer if args.input=='-' else open(args.input,'rb')
     decoder=Decoder();last=None;count=0
-    try:
+    def packets():
         while True:
             data=stream.read(566 if args.serial else 4096)
             if not data:
                 if args.serial:continue
                 break
-            for frame in decoder.feed(data):
-                last=frame;count+=1
-                print(json.dumps({k:v for k,v in frame.items() if k!='samples'}))
-                if args.limit and count>=args.limit:break
+            yield from decoder.feed(data)
+        yield from decoder.finish()
+    try:
+        for frame in packets():
+            last=frame;count+=1
+            print(json.dumps({k:v for k,v in frame.items() if k!='samples'}))
             if args.limit and count>=args.limit:break
     except KeyboardInterrupt:
         pass
